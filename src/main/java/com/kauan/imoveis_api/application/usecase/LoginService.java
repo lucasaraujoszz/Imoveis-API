@@ -40,10 +40,6 @@ public class LoginService implements LoginUseCase {
 
         String token = tokenPort.gerarToken(usuario);
 
-        Set<String> perfis = usuario.getPerfis().stream()
-                .map(Enum::name)
-                .collect(Collectors.toSet());
-
-        return new LoginResponse(token, "Bearer", expiracaoMs, perfis);
+        return new LoginResponse(token, "Bearer", expiracaoMs, usuario.getPerfis());
     }
 }
