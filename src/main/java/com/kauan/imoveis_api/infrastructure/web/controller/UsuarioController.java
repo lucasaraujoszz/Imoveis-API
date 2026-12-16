@@ -12,6 +12,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import com.kauan.imoveis_api.application.port.in.ConsultarPerfilUseCase;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.GetMapping;
 
 @RestController
 @RequestMapping("/usuarios")
@@ -19,6 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class UsuarioController {
 
     private final CadastrarUsuarioUseCase cadastrarUsuarioUseCase;
+    private final ConsultarPerfilUseCase consultarPerfilUseCase;
 
     @PostMapping
     public ResponseEntity<UsuarioResponse> cadastrar(@Valid @RequestBody CadastrarUsuarioRequest request) {
@@ -28,5 +32,12 @@ public class UsuarioController {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(UsuarioResponse.fromDomain(usuarioSalvo));
+    }
+
+        @GetMapping("/me")
+    public ResponseEntity<UsuarioResponse> consultarMeuPerfil(Authentication authentication) {
+        String email = authentication.getName();
+        Usuario usuario = consultarPerfilUseCase.executar(email);
+        return ResponseEntity.ok(UsuarioResponse.fromDomain(usuario));
     }
 }
